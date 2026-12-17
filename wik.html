@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Physics 7 — Learn</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --surface-3: #3a3a3c;
+    --text: #ffffff;
+    --text-2: #8e8e93;
+    --text-3: #636366;
+    --blue: #0a84ff;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --purple: #bf5af2;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --safe-bottom: env(safe-area-inset-bottom, 16px);
+  }
+
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding-bottom: calc(96px + var(--safe-bottom));
+    overflow-x: hidden;
+    letter-spacing: -0.02em;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+  }
+  .brand {
+    font-size: 22px; font-weight: 800; letter-spacing: -0.04em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand span.dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue); box-shadow: 0 0 12px var(--blue);
+  }
+  .top-actions { display: flex; gap: 12px; align-items: center; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--surface-2); border: none; color: var(--text);
+    display: grid; place-items: center; cursor: pointer;
+    transition: transform .15s ease, background .2s;
+  }
+  .icon-btn:active { transform: scale(0.92); background: var(--surface-3); }
+
+  /* CONTAINER */
+  .container { padding: 16px 16px 0; max-width: 520px; margin: 0 auto; }
+
+  /* HERO CARD */
+  .hero-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 22px;
+    border: 0.5px solid rgba(255,255,255,0.06);
+  }
+  .hero-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+  }
+  .hero-tab { font-size: 20px; font-weight: 700; color: var(--text); }
+  .pill-badge {
+    background: var(--surface-2); color: var(--text-2);
+    font-size: 12px; font-weight: 700; padding: 5px 10px;
+    border-radius: 99px; display: flex; align-items: center; gap: 5px;
+    margin-left: auto;
+  }
+
+  /* RINGS */
+  .rings-row {
+    display: flex; gap: 16px; overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .rings-row::-webkit-scrollbar { display: none; }
+  .ring-item {
+    flex: 0 0 auto; width: 82px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .ring-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    display: grid; place-items: center; position: relative;
+  }
+  .ring-inner {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--surface);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 14px;
+    color: var(--text);
+  }
+  .ring-item .label {
+    font-size: 11px; line-height: 1.3; color: var(--text-2);
+    font-weight: 500;
+  }
+  .ring-item .label b { color: var(--text); display: block; font-weight: 700; }
+
+  /* SECTION HEADER */
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 18px 4px 12px;
+  }
+  .sec-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .sec-head p { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+
+  /* PILLS */
+  .pills {
+    display: flex; gap: 8px; overflow-x: auto; padding: 0 2px 14px;
+    scrollbar-width: none;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto; padding: 8px 14px; border-radius: 99px;
+    background: var(--surface); color: var(--text-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: .2s;
+  }
+  .pill.active {
+    background: var(--text); color: #000; border-color: transparent;
+  }
+
+  /* SEARCH ROW + SHUFFLE */
+  .search-row {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 14px;
+  }
+  .search-wrap { position: relative; flex: 1; }
+  .search-input {
+    width: 100%; padding: 12px 16px 12px 40px;
+    border-radius: 14px; border: none;
+    background: var(--surface);
+    color: var(--text); font-size: 15px; outline: none;
+  }
+  .search-input::placeholder { color: var(--text-3); }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-3); pointer-events: none;
+  }
+  .shuffle-btn {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    color: var(--text-2); display: grid; place-items: center;
+    cursor: pointer; transition: .2s; flex-shrink: 0;
+  }
+  .shuffle-btn.active {
+    background: var(--blue); color: #fff; border-color: transparent;
+  }
+  .shuffle-btn:active { transform: scale(0.92); }
+
+  /* TERM CARDS */
+  .cards-list { display: flex; flex-direction: column; gap: 10px; }
+  .term-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    border: 0.5px solid rgba(255,255,255,0.05);
+    transition: transform .15s ease, background .2s;
+    cursor: pointer;
+  }
+  .term-card:active { transform: scale(0.985); background: var(--surface-2); }
+  .term-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; gap: 8px;
+  }
+  .term-title { font-size: 16px; font-weight: 700; }
+  .term-cat {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    color: var(--blue); letter-spacing: 0.04em; flex-shrink: 0;
+  }
+  .term-def { font-size: 14px; color: var(--text-2); line-height: 1.45; white-space: pre-line; }
+  .term-formula {
+    margin-top: 10px; display: inline-block;
+    background: #000; color: var(--green);
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 14px; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px;
+    border: 0.5px solid rgba(48,209,88,0.25);
+  }
+  .empty-msg {
+    text-align: center; color: var(--text-2); padding: 40px 10px; font-size: 15px;
+  }
+
+  /* FLASHCARDS */
+  .fc-counter {
+    text-align: center; font-size: 13px; color: var(--text-2);
+    font-weight: 600; margin-bottom: 10px;
+  }
+  .fc-stage {
+    perspective: 1200px;
+    width: 100%; height: 340px;
+    cursor: pointer;
+  }
+  .fc-inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .fc-inner.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    padding: 26px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+  }
+  .fc-face.back {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #1c1c1e, #141416);
+    justify-content: flex-start; padding-top: 36px;
+  }
+  .fc-word { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; margin-top: 12px; }
+  .fc-hint { margin-top: 16px; font-size: 13px; color: var(--text-3); }
+  .fc-def { font-size: 16px; line-height: 1.5; color: #e5e5ea; }
+  .fc-controls { display: flex; gap: 12px; margin-top: 16px; }
+  .btn {
+    flex: 1; padding: 14px; border-radius: 15px; border: none;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: transform .15s, opacity .2s;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); }
+  .btn-shuffle { flex: 0 0 auto; padding: 14px 18px; }
+
+  /* QUIZ */
+  .quiz-progress {
+    height: 6px; border-radius: 99px; background: var(--surface-2);
+    overflow: hidden; margin-bottom: 18px;
+  }
+  .quiz-progress-fill {
+    height: 100%; background: var(--blue);
+    width: 0%; transition: width .4s cubic-bezier(0.22,1,0.36,1);
+  }
+  .quiz-q {
+    font-size: 21px; font-weight: 800; line-height: 1.3;
+    margin-bottom: 16px; letter-spacing: -0.02em;
+  }
+  .quiz-opt {
+    width: 100%; text-align: left;
+    background: var(--surface); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 15px; border-radius: 14px;
+    font-size: 14.5px; line-height: 1.4; font-weight: 500;
+    margin-bottom: 10px; cursor: pointer;
+    transition: .2s;
+  }
+  .quiz-opt:active { transform: scale(0.99); }
+  .quiz-opt.correct {
+    background: rgba(48,209,88,0.15);
+    border-color: var(--green); color: var(--green);
+  }
+  .quiz-opt.wrong {
+    background: rgba(255,69,58,0.15);
+    border-color: var(--red); color: var(--red);
+  }
+  .quiz-result { text-align: center; padding: 30px 10px; }
+  .quiz-result .big {
+    font-size: 54px; font-weight: 900; color: var(--blue);
+    letter-spacing: -0.04em;
+  }
+
+  /* TAB BAR */
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(18, 18, 20, 0.85);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border-top: 0.5px solid rgba(255,255,255,0.1);
+    display: flex; justify-content: space-around;
+    padding: 10px 12px calc(10px + var(--safe-bottom));
+  }
+  .tab-item {
+    background: none; border: none; color: var(--text-3);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600;
+    cursor: pointer; padding: 4px 14px; border-radius: 10px;
+    transition: color .2s;
+  }
+  .tab-item.active { color: var(--blue); }
+  .tab-item svg { width: 24px; height: 24px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span> Physics <span style="color:var(--text-2);font-weight:500">7</span>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" onclick="resetProgress()" title="Сбросить прогресс">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- HERO -->
+  <section class="hero-card">
+    <div class="hero-head">
+      <div class="hero-tab">Прогресс</div>
+      <div class="pill-badge"><span id="heroLearned">0</span> / 25</div>
+    </div>
+    <div class="rings-row" id="ringsRow"></div>
+  </section>
+
+  <!-- LIST -->
+  <section id="view-list" class="view active">
+    <div class="sec-head">
+      <div>
+        <h2>Справочник</h2>
+        <p>Все определения 7 класса</p>
+      </div>
+    </div>
+
+    <div class="pills" id="catPills"></div>
+
+    <div class="search-row">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-input" id="searchInput" placeholder="Поиск термина..." oninput="renderList()">
+      </div>
+      <button class="shuffle-btn" id="listShuffleBtn" onclick="toggleListShuffle()" title="Перемешать список">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+      </button>
+    </div>
+
+    <div class="cards-list" id="listContainer"></div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="view-cards" class="view">
+    <div class="sec-head">
+      <div>
+        <h2>Карточки</h2>
+        <p>Нажми на карточку для переворота</p>
+      </div>
+    </div>
+
+    <div class="fc-counter" id="fcCounter">1 / 25</div>
+    <div class="fc-stage" onclick="flipCard()">
+      <div class="fc-inner" id="fcInner">
+        <div class="fc-face">
+          <div class="term-cat" id="fcCat">КАТЕГОРИЯ</div>
+          <div class="fc-word" id="fcWord"></div>
+          <div class="fc-hint">Нажми, чтобы увидеть определение</div>
+        </div>
+        <div class="fc-face back">
+          <div class="term-cat" id="fcCatBack" style="margin-bottom:12px">ОПРЕДЕЛЕНИЕ</div>
+          <div class="fc-def" id="fcDef"></div>
+          <div class="term-formula" id="fcFormula" style="display:none; margin-top:16px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button class="btn btn-secondary" onclick="prevCard()">←</button>
+      <button class="btn btn-primary" onclick="nextCard()">Дальше →</button>
+      <button class="btn btn-secondary btn-shuffle" onclick="shuffleCards()" title="Перемешать">🔀</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="view">
+    <div class="sec-head">
+      <div>
+        <h2>Викторина</h2>
+        <p>Проверь свои знания</p>
+      </div>
+      <button class="shuffle-btn" onclick="startQuiz()" title="Перемешать вопросы">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+      </button>
+    </div>
+
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="quizFill"></div></div>
+    <div id="quizContent"></div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab-item active" data-tab="list" onclick="switchTab('list')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h12"/></svg>
+    Справочник
+  </button>
+  <button class="tab-item" data-tab="cards" onclick="switchTab('cards')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9h10M7 13h6"/></svg>
+    Карточки
+  </button>
+  <button class="tab-item" data-tab="quiz" onclick="switchTab('quiz')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4 2c-.8.6-1.5 1.1-1.5 2"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
+    Тест
+  </button>
+</nav>
+
+<script>
+/* 1. ДАННЫЕ */
+const DATA = [
+  { t: "Физическое явление", d: "Любое изменение, происходящее в природе.", f: "", c: "Введение" },
+  { t: "Вещество", d: "То, из чего состоят окружающие тела.", f: "", c: "Введение" },
+  { t: "Материя", d: "Всё, что существует во Вселенной, независимо от нашего сознания.", f: "", c: "Введение" },
+  { t: "Физическая величина", d: "То, что можно измерить и вычислить числами с указанием единиц измерения.", f: "", c: "Введение" },
+  { t: "Физический прибор", d: "Устройство для измерений, наблюдений или проведения опытов.", f: "", c: "Введение" },
+  { t: "Цена деления (ЦД)", d: "Найти 2 ближайших штриха с числами, вычесть из большего меньшее и разделить на число делений между ними.", f: "C = (a₂ − a₁) / n", c: "Введение" },
+  { t: "Погрешность", d: "Насколько результат измерения отличается от истинного значения.", f: "", c: "Введение" },
+  { t: "Молекула", d: "Мельчайшая частица данного вещества.", f: "", c: "Молекулы" },
+  { t: "Диффузия", d: "Взаимное проникновение молекул одного вещества между молекулами другого.", f: "", c: "Молекулы" },
+  { t: "Взаимодействие молекул", d: "Отталкивание и притяжение молекул.", f: "", c: "Молекулы" },
+  { t: "Агрегатные состояния", d: "Твёрдое, жидкое, газообразное.", f: "", c: "Молекулы" },
+  { t: "Механическое движение", d: "Изменение с течением времени положения тела относительно других тел.", f: "", c: "Движение" },
+  { t: "Равномерное движение", d: "Тело за любые равные промежутки времени проходит равные пути.", f: "", c: "Движение" },
+  { t: "Неравномерное движение", d: "Тело за равные промежутки времени проходит разные пути.", f: "", c: "Движение" },
+  { t: "Скорость (равномерная)", d: "Отношение пути ко времени, за которое этот путь пройден.", f: "v = S / t", c: "Движение" },
+  { t: "Средняя скорость", d: "Весь путь, делённый на всё затраченное время.", f: "vср = S / t", c: "Движение" },
+  { t: "Инерция", d: "Сохранение скорости тела при отсутствии действия на него других тел.", f: "", c: "Движение" },
+  { t: "Масса тела", d: "Мера инертности тела.", f: "", c: "Силы" },
+  { t: "Плотность", d: "Отношение массы тела к его объёму.", f: "ρ = m / V", c: "Силы" },
+  { t: "Сила тяжести", d: "Сила, с которой Земля притягивает к себе тела.", f: "Fтяж = mg", c: "Силы" },
+  { t: "Сила упругости", d: "Сила, возникающая при деформации и стремящаяся вернуть тело в исходное состояние.", f: "", c: "Силы" },
+  { t: "Вес тела", d: "Сила, с которой тело действует на опору или подвес.", f: "P = mg", c: "Силы" },
+  { t: "Динамометр", d: "Прибор для измерения силы.", f: "", c: "Силы" },
+  { t: "Сила трения", d: "Сила, возникающая при соприкосновении тел и препятствующая их относительному движению.", f: "Fтр = μN", c: "Силы" },
+  { t: "Виды сил трения", d: "Покоя, скольжения, качения, воздушное.", f: "", c: "Силы" }
+];
+
+const CATEGORIES = ["Все", "Введение", "Молекулы", "Движение", "Силы"];
+const CAT_COLORS = { "Введение": "#0a84ff", "Молекулы": "#bf5af2", "Движение": "#ff9f0a", "Силы": "#30d158" };
+
+/* 2. СОСТОЯНИЕ */
+let progress = { learned: [], quizBest: 0 };
+try {
+  const saved = localStorage.getItem("physV3");
+  if (saved) progress = JSON.parse(saved);
+} catch (e) {}
+
+let activeCat = "Все";
+let listShuffled = false;
+let listOrder = DATA.map((_, i) => i);
+let fcOrder = DATA.map((_, i) => i);
+let fcIdx = 0;
+
+/* 3. ПРОГРЕСС */
+function saveProgress() {
+  try { localStorage.setItem("physV3", JSON.stringify(progress)); } catch (e) {}
+  updateHero();
+}
+function markLearned(i) {
+  if (!progress.learned.includes(i)) {
+    progress.learned.push(i);
+    saveProgress();
+  }
+}
+function resetProgress() {
+  if (confirm("Сбросить весь прогресс?")) {
+    progress = { learned: [], quizBest: 0 };
+    saveProgress();
+    renderList();
+    renderCard();
+    startQuiz();
+  }
+}
+
+function updateHero() {
+  const learnedEl = document.getElementById("heroLearned");
+  if (learnedEl) learnedEl.textContent = progress.learned.length;
+
+  const row = document.getElementById("ringsRow");
+  if (!row) return;
+  row.innerHTML = "";
+
+  const groups = ["Введение", "Молекулы", "Движение", "Силы"];
+  groups.forEach(cat => {
+    const idxs = DATA.map((d, i) => d.c === cat ? i : -1).filter(i => i >= 0);
+    const done = idxs.filter(i => progress.learned.includes(i)).length;
+    const pct = idxs.length ? Math.round((done / idxs.length) * 100) : 0;
+
+    const el = document.createElement("div");
+    el.className = "ring-item";
+    el.innerHTML = `
+      <div class="ring-avatar" style="background: conic-gradient(${CAT_COLORS[cat]} ${pct}%, #2c2c2e 0);">
+        <div class="ring-inner">${pct}%</div>
+      </div>
+      <div class="label"><b>${cat}</b>${done}/${idxs.length}</div>
+    `;
+    row.appendChild(el);
+  });
+
+  const totalPct = Math.round((progress.learned.length / DATA.length) * 100);
+  const el = document.createElement("div");
+  el.className = "ring-item";
+  el.innerHTML = `
+    <div class="ring-avatar" style="background: conic-gradient(#ffffff ${totalPct}%, #2c2c2e 0);">
+      <div class="ring-inner">${totalPct}%</div>
+    </div>
+    <div class="label"><b>Всего</b>${progress.learned.length}/${DATA.length}</div>
+  `;
+  row.appendChild(el);
+}
+
+/* 4. СПИСОК */
+function renderPills() {
+  const box = document.getElementById("catPills");
+  if (!box) return;
+  box.innerHTML = "";
+  CATEGORIES.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "pill" + (c === activeCat ? " active" : "");
+    b.textContent = c;
+    b.onclick = () => {
+      activeCat = c;
+      renderPills();
+      renderList();
+    };
+    box.appendChild(b);
+  });
+}
+
+function toggleListShuffle() {
+  listShuffled = !listShuffled;
+  if (listShuffled) {
+    listOrder = DATA.map((_, i) => i).sort(() => Math.random() - 0.5);
+  } else {
+    listOrder = DATA.map((_, i) => i);
+  }
+  const btn = document.getElementById("listShuffleBtn");
+  if (btn) btn.classList.toggle("active", listShuffled);
+  renderList();
+}
+
+function renderList() {
+  const input = document.getElementById("searchInput");
+  const q = input ? input.value.toLowerCase().trim() : "";
+  const container = document.getElementById("listContainer");
+  if (!container) return;
+  container.innerHTML = "";
+
+  let count = 0;
+  listOrder.forEach(i => {
+    const item = DATA[i];
+    if (activeCat !== "Все" && item.c !== activeCat) return;
+    if (q && !item.t.toLowerCase().includes(q) && !item.d.toLowerCase().includes(q)) return;
+    count++;
+
+    const card = document.createElement("div");
+    card.className = "term-card";
+    card.innerHTML = `
+      <div class="term-top">
+        <div class="term-title">${item.t}</div>
+        <div class="term-cat">${item.c}</div>
+      </div>
+      <div class="term-def">${item.d}</div>
+      ${item.f ? `<div class="term-formula">${item.f}</div>` : ""}
+    `;
+    card.onclick = () => {
+      markLearned(i);
+      card.animate([{ transform: "scale(0.96)" }, { transform: "scale(1)" }], { duration: 140, easing: "ease-out" });
+    };
+    container.appendChild(card);
+  });
+
+  if (count === 0) {
+    container.innerHTML = `<div class="empty-msg">Ничего не найдено</div>`;
+  }
+}
+
+/* 5. КАРТОЧКИ */
+function renderCard() {
+  if (!DATA.length) return;
+  const item = DATA[fcOrder[fcIdx]];
+  document.getElementById("fcCounter").textContent = `${fcIdx + 1} / ${fcOrder.length}`;
+  document.getElementById("fcCat").textContent = item.c.toUpperCase();
+  document.getElementById("fcWord").textContent = item.t;
+  document.getElementById("fcCatBack").textContent = item.c.toUpperCase();
+  document.getElementById("fcDef").textContent = item.d;
+
+  const f = document.getElementById("fcFormula");
+  if (item.f) { f.textContent = item.f; f.style.display = "inline-block"; }
+  else { f.style.display = "none"; }
+
+  document.getElementById("fcInner").classList.remove("flipped");
+  markLearned(fcOrder[fcIdx]);
+}
+function flipCard() {
+  document.getElementById("fcInner").classList.toggle("flipped");
+}
+function nextCard() {
+  fcIdx = (fcIdx + 1) % fcOrder.length;
+  renderCard();
+}
+function prevCard() {
+  fcIdx = (fcIdx - 1 + fcOrder.length) % fcOrder.length;
+  renderCard();
+}
+function shuffleCards() {
+  fcOrder = DATA.map((_, i) => i).sort(() => Math.random() - 0.5);
+  fcIdx = 0;
+  renderCard();
+  const stage = document.querySelector(".fc-stage");
+  if (stage) stage.animate(
+    [{ transform: "scale(0.94)", opacity: .5 }, { transform: "scale(1)", opacity: 1 }],
+    { duration: 260, easing: "cubic-bezier(0.22,1,0.36,1)" }
+  );
+}
+
+/* 6. ТЕСТ */
+let quizOrder = [];
+let quizIdx = 0;
+let quizScore = 0;
+let quizLocked = false;
+
+function startQuiz() {
+  quizOrder = DATA.map((_, i) => i).sort(() => Math.random() - 0.5);
+  quizIdx = 0;
+  quizScore = 0;
+  quizLocked = false;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const fill = document.getElementById("quizFill");
+  const box = document.getElementById("quizContent");
+  if (!box) return;
+
+  fill.style.width = `${(quizIdx / quizOrder.length) * 100}%`;
+
+  if (quizIdx >= quizOrder.length) {
+    fill.style.width = "100%";
+    const pct = Math.round((quizScore / quizOrder.length) * 100);
+    if (quizScore > progress.quizBest) progress.quizBest = quizScore;
+    saveProgress();
+    box.innerHTML = `
+      <div class="quiz-result">
+        <div class="big">${pct}%</div>
+        <p style="color:var(--text-2); margin:8px 0 22px">Правильно ${quizScore} из ${quizOrder.length}</p>
+        <button class="btn btn-primary" onclick="startQuiz()">Пройти ещё раз</button>
+      </div>
+    `;
+    return;
+  }
+
+  quizLocked = false;
+  const correctIdx = quizOrder[quizIdx];
+  const item = DATA[correctIdx];
+
+  let opts = [correctIdx];
+  while (opts.length < 4) {
+    const r = Math.floor(Math.random() * DATA.length);
+    if (!opts.includes(r)) opts.push(r);
+  }
+  opts.sort(() => Math.random() - 0.5);
+
+  box.innerHTML = `
+    <div class="quiz-q">Что такое «${item.t}»?</div>
+    <div id="quizOpts"></div>
+  `;
+
+  const optBox = document.getElementById("quizOpts");
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt";
+    b.textContent = DATA[o].d;
+    b.onclick = () => {
+      if (quizLocked) return;
+      quizLocked = true;
+      if (o === correctIdx) {
+        b.classList.add("correct");
+        quizScore++;
+        markLearned(correctIdx);
+      } else {
+        b.classList.add("wrong");
+        optBox.querySelectorAll(".quiz-opt").forEach(x => {
+          if (x.textContent === DATA[correctIdx].d) x.classList.add("correct");
+        });
+      }
+      optBox.querySelectorAll(".quiz-opt").forEach(x => x.disabled = true);
+      setTimeout(() => { quizIdx++; renderQuiz(); }, 900);
+    };
+    optBox.appendChild(b);
+  });
+}
+
+/* 7. ВКЛАДКИ */
+function switchTab(tab) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const view = document.getElementById("view-" + tab);
+  if (view) view.classList.add("active");
+
+  document.querySelectorAll(".tab-item").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+
+  if (tab === "cards") renderCard();
+  if (tab === "quiz" && !quizOrder.length) startQuiz();
+}
+
+/* 8. СТАРТ */
+function initApp() {
+  renderPills();
+  renderList();
+  updateHero();
+  renderCard();
+  startQuiz();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
